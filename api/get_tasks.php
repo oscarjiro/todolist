@@ -47,21 +47,22 @@ try {
     $stmt = $pdo->prepare($select_all_tasks_query);
     $stmt->bindParam(":username", $_SESSION["username"], PDO::PARAM_STR);
     $stmt->execute();
+    $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
-    $error_scope = "An error occured while trying to retrieve tasks.";
+    echo json_encode([
+        "ok" => false,
+        "result" => [],
+        "error" => [
+            "scope" => "An error occurred while trying to retrieve tasks.",
+            "message" => "Unable to load tasks. Please try again later."
+        ],
+    ]);
+    return;
 }
 
-// Fetch all results
-$result = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-// Return JSON data
+// Return retrieved tasks
 echo json_encode([
-    "ok" => $successful_query = !isset($e) && !isset($error_scope),
+    "ok" => true,
     "result" => $result,
-    "error" => $successful_query
-        ? ""
-        : [
-            "scope" => $error_scope,
-            "message" => $e->getMessage()
-        ]
+    "error" => "",
 ]);
