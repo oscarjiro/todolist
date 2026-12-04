@@ -53,7 +53,7 @@ try {
 }
 
 // Ensure task exists
-if (count($result = $stmt->fetch(PDO::FETCH_ASSOC)) === 0) {
+if (!($result = $stmt->fetch(PDO::FETCH_ASSOC))) {
     echo json_encode([
         "ok" => false,
         "error" => ["message" => "Task does not exist."],
